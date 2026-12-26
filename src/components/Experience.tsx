@@ -1,89 +1,90 @@
-import { commits } from '../data/content'
+import { ArrowUpRight, Briefcase, GraduationCap } from 'lucide-react'
 import { useLanguage } from '../i18n/useLanguage'
+import { Reveal } from './Reveal'
 import { Section } from './Section'
 
 export function Experience() {
   const { t, lang } = useLanguage()
   const e = t.experience
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
-      day: '2-digit',
-      month: 'short',
-      timeZone: 'UTC',
-    }).format(new Date(`${iso}T00:00:00Z`))
-
-  return (
-    <Section id="experience" title={e.title} tone="soft">
-      <article className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-6">
-          <h3 className="subheading text-3xl md:text-4xl">{e.role}</h3>
-          <p className="mt-2 text-lg font-semibold text-brand">{e.company}</p>
-          <p className="text-muted">{e.period}</p>
-
-          <p className="mt-6 text-lg">{e.summary}</p>
-
-          <ul className="mt-6 space-y-3.5">
+  const timeline = [
+    {
+      icon: <Briefcase className="size-4" aria-hidden="true" />,
+      period: e.period,
+      title: e.role,
+      place: e.company,
+      body: (
+        <>
+          <p className="mt-3 text-muted">{e.summary}</p>
+          <ul className="mt-4 space-y-2 text-[0.95rem]">
             {e.items.map((item) => (
-              <li key={item} className="relative pl-6">
-                <span
-                  className="absolute left-0 top-[0.68em] h-px w-3.5 bg-brand"
-                  aria-hidden="true"
-                />
+              <li key={item} className="relative pl-5">
+                <span className="absolute left-0 top-[0.7em] h-px w-2.5 bg-accent" aria-hidden="true" />
                 {item}
               </li>
             ))}
           </ul>
+          <p className="mt-4 font-mono text-[0.8rem] text-muted">{e.stack.join(' · ')}</p>
+          <a
+            href="#case-wijha"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            Wijha.ma · {lang === 'fr' ? 'étude de cas et commits' : 'case study and commits'}
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </a>
+        </>
+      ),
+      current: false,
+    },
+    ...e.education.map((step, index) => ({
+      icon: <GraduationCap className="size-4" aria-hidden="true" />,
+      period: step.period,
+      title: step.title,
+      place: null,
+      body: <p className="mt-2 text-muted">{step.detail}</p>,
+      current: index === 0,
+    })),
+  ]
 
-          <p className="mt-7 text-muted">
-            <span className="font-semibold text-ink">
-              {e.stackLabel}
-              {lang === 'fr' ? '\u00a0: ' : ': '}
-            </span>
-            {e.stack.join(', ')}
-          </p>
-        </div>
-
-        {/* Real commit messages: the proof behind the list on the left. */}
-        <figure className="self-start lg:col-span-6">
-          <div className="overflow-hidden rounded-xl border border-sand/10 bg-pine-950 text-sand shadow-[0_24px_60px_-28px_rgb(2_31_27/0.7)]">
-            <p className="border-b border-sand/15 px-5 py-3 font-mono text-[0.8rem] text-mint">
-              git log --author=jerymy-k --oneline
-            </p>
-            <ol className="divide-y divide-sand/10 font-mono text-[0.82rem] leading-relaxed">
-              {commits.map((commit) => (
-                <li
-                  key={commit.message}
-                  className="grid grid-cols-[4.6rem_1fr] gap-3 px-5 py-3"
-                >
-                  <time dateTime={commit.date} className="text-saffron">
-                    {formatDate(commit.date)}
-                  </time>
-                  <span lang="en">{commit.message}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <figcaption className="mt-3 text-sm text-muted">{e.logCaption}</figcaption>
-        </figure>
-      </article>
-
-      <div className="mt-16 border-t border-line pt-10 md:mt-20">
-        <h3 className="subheading text-3xl md:text-4xl">{e.educationTitle}</h3>
-        <ol className="mt-6">
-          {e.education.map((step) => (
-            <li
-              key={step.title}
-              className="grid gap-1 border-b border-line py-5 md:grid-cols-[12rem_1fr] md:gap-8"
-            >
-              <p className="font-semibold text-brand">{step.period}</p>
-              <div>
-                <p className="text-lg font-semibold">{step.title}</p>
-                <p className="text-muted">{step.detail}</p>
+  return (
+    <Section id="experience" index="03" eyebrow={e.eyebrow} title={e.title}>
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <Reveal className="lg:col-span-5">
+          <p className="subheading text-2xl leading-snug md:text-[1.75rem]">{e.lead}</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted">{e.body}</p>
+          <dl className="mt-9 divide-y divide-line border-y border-line">
+            {e.facts.map((fact) => (
+              <div key={fact.label} className="grid grid-cols-[8.5rem_1fr] gap-4 py-3.5 text-[0.95rem]">
+                <dt className="label pt-0.5 text-faint">{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </dl>
+        </Reveal>
+
+        <div className="lg:col-span-7">
+          <h3 className="label text-faint">{e.timelineTitle}</h3>
+          <ol className="relative mt-6">
+            <span className="absolute bottom-3 left-[0.95rem] top-3 w-px bg-line" aria-hidden="true" />
+            {timeline.map((item, index) => (
+              <Reveal as="li" key={item.title} delay={index * 90} className="relative grid grid-cols-[2rem_1fr] gap-5 pb-12 last:pb-0">
+                <span
+                  className={`relative z-10 grid size-8 place-items-center rounded-full border ${
+                    index === 0 ? 'border-accent bg-accent text-on-accent' : 'border-line bg-bg text-muted'
+                  }`}
+                >
+                  {item.icon}
+                </span>
+                <div className={index === 0 ? 'panel p-5 sm:p-6' : 'pt-1'}>
+                  <p className="font-mono text-xs text-faint">{item.period}</p>
+                  <p className="subheading mt-1.5 text-xl md:text-2xl">{item.title}</p>
+                  {item.place && <p className="font-medium text-accent">{item.place}</p>}
+                  {item.body}
+                </div>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
       </div>
     </Section>
   )
